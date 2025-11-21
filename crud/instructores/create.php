@@ -12,14 +12,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $apellido = mysqli_real_escape_string($conexion, $_POST['apellido']);
     $email = mysqli_real_escape_string($conexion, $_POST['email']);
     $sede_id = mysqli_real_escape_string($conexion, $_POST['sede_id']);
-    $foto_ruta = "";
+    $foto_ruta = "default.png"; // Valor por defecto si no hay foto
 
     // 2. Manejo de la subida de Archivos (Fotos)
     if (isset($_FILES['foto']) && $_FILES['foto']['error'] == 0) {
         $nombre_archivo = basename($_FILES['foto']['name']);
-        // RUTA DE DESTINO: assets/fotos_instructores/
-        $ruta_destino = "../../assets/fotos_instructores/" . $nombre_archivo; 
-        
+        $ruta_destino = "../../assets/fotos_instructores/" . $nombre_archivo;
+
+        // Crear carpeta si no existe
+        if (!is_dir("../../assets/fotos_instructores/")) {
+            mkdir("../../assets/fotos_instructores/", 0777, true);
+        }
+
         if (move_uploaded_file($_FILES['foto']['tmp_name'], $ruta_destino)) {
             $foto_ruta = $nombre_archivo;
         } else {
@@ -73,7 +77,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         ?>
     </select><br><br>
 
-    <label for="foto">Foto (para requisito):</label><br>
+    <label for="foto">Foto (opcional):</label><br>
     <input type="file" id="foto" name="foto" accept="image/*"><br><br>
 
     <input type="submit" value="Guardar Instructor">

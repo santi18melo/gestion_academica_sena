@@ -5,6 +5,7 @@ include_once '../../includes/header.php';
 $mensaje = "";
 $error = "";
 
+// Procesar formulario
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $numero_ficha = mysqli_real_escape_string($conexion, $_POST['numero_ficha']);
     $programa_formacion = mysqli_real_escape_string($conexion, $_POST['programa_formacion']);
@@ -22,10 +23,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 <h2>Crear Nueva Ficha</h2>
 
-<?php if (!empty($mensaje)): ?>
+<?php if ($mensaje): ?>
     <p style="color: green; font-weight: bold;"><?php echo $mensaje; ?></p>
 <?php endif; ?>
-<?php if (!empty($error)): ?>
+<?php if ($error): ?>
     <p style="color: red; font-weight: bold;"><?php echo $error; ?></p>
 <?php endif; ?>
 

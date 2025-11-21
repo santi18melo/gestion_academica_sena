@@ -16,7 +16,7 @@ if (ini_get("session.use_cookies")) {
         $params["secure"], $params["httponly"]
     );
 }
-
+session_regenerate_id(true); 
 // Finalmente, destruir la sesión
 session_destroy();
 

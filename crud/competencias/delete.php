@@ -11,7 +11,7 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
     if (mysqli_query($conexion, $sql_delete)) {
         $mensaje = "Competencia eliminada exitosamente.";
     } else {
-        $mensaje = "ERROR: No se pudo eliminar la competencia. Asegúrese de que no haya **RAPs** asociados a esta competencia (Violación de Clave Foránea).";
+        $mensaje = "ERROR: No se pudo eliminar la competencia. Asegúrese de que no haya RAPs asociados (Violación de Clave Foránea).";
     }
 } else {
     $mensaje = "ID de competencia no proporcionado.";

@@ -8,10 +8,10 @@ $error = "";
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $aprendiz_id = mysqli_real_escape_string($conexion, $_POST['aprendiz_id']);
     $rap_id = mysqli_real_escape_string($conexion, $_POST['rap_id']);
-    $resultado = mysqli_real_escape_string($conexion, $_POST['resultado']); // 1: Aprobado, 0: No Aprobado
-    $fecha_registro = date("Y-m-d H:i:s"); // Captura la fecha y hora actual
+    $resultado = mysqli_real_escape_string($conexion, $_POST['resultado']);
+    $fecha_registro = date("Y-m-d H:i:s");
 
-    // Opcional: Validación para evitar duplicidad de juicio (mismo aprendiz, mismo RAP)
+    // Evitar duplicidad (mismo aprendiz y RAP)
     $check_sql = "SELECT juicio_id FROM JuicioEvaluacion 
                   WHERE aprendiz_id = '$aprendiz_id' AND rap_id = '$rap_id'";
     $check_result = mysqli_query($conexion, $check_sql);
@@ -33,20 +33,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 <h2>Registrar Nuevo Juicio de Evaluación</h2>
 
-<?php if (!empty($mensaje)): ?>
+<?php if ($mensaje): ?>
     <p style="color: green; font-weight: bold;"><?php echo $mensaje; ?></p>
 <?php endif; ?>
-<?php if (!empty($error)): ?>
+<?php if ($error): ?>
     <p style="color: red; font-weight: bold;"><?php echo $error; ?></p>
 <?php endif; ?>
 
 <form action="create.php" method="POST">
-    
     <label for="aprendiz_id">Aprendiz:</label><br>
     <select id="aprendiz_id" name="aprendiz_id" required>
         <option value="">Seleccione Aprendiz</option>
         <?php
-        // Obtener la lista de aprendices
         $aprendices_result = mysqli_query($conexion, "SELECT aprendiz_id, nombre, apellido, documento FROM Aprendiz ORDER BY apellido ASC");
         while($aprendiz = mysqli_fetch_assoc($aprendices_result)) {
             echo "<option value='" . htmlspecialchars($aprendiz['aprendiz_id']) . "'>" 
@@ -54,15 +52,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
         ?>
     </select><br><br>
-    
+
     <label for="rap_id">Resultado de Aprendizaje (RAP):</label><br>
     <select id="rap_id" name="rap_id" required>
         <option value="">Seleccione RAP</option>
         <?php
-        // Obtener la lista de RAPs
         $raps_result = mysqli_query($conexion, "SELECT rap_id, codigo_rap, descripcion FROM RAP ORDER BY codigo_rap ASC");
         while($rap = mysqli_fetch_assoc($raps_result)) {
-            // Muestra el código RAP y un snippet de la descripción
             $descripcion_corta = substr($rap['descripcion'], 0, 50) . '...';
             echo "<option value='" . htmlspecialchars($rap['rap_id']) . "'>" 
                . htmlspecialchars($rap['codigo_rap'] . ' - ' . $descripcion_corta) . "</option>";

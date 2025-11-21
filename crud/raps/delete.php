@@ -11,7 +11,7 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
     if (mysqli_query($conexion, $sql_delete)) {
         $mensaje = "RAP eliminado exitosamente.";
     } else {
-        $mensaje = "ERROR: No se pudo eliminar el RAP. Asegúrese de que no haya **Juicios de Evaluación** asociados a este RAP (Violación de Clave Foránea).";
+        $mensaje = "ERROR: No se pudo eliminar el RAP. Asegúrese de que no haya Juicios de Evaluación asociados a este RAP.";
     }
 } else {
     $mensaje = "ID de RAP no proporcionado.";

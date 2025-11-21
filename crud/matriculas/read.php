@@ -1,11 +1,22 @@
 <?php
 include_once '../../config/conexion.php';
 include_once '../../includes/header.php';
+
+$mensaje = isset($_GET['msg']) ? $_GET['msg'] : "";
 ?>
 
 <h2>Gestión de Matrículas (Asignación de Aprendices a Fichas)</h2>
 
-<a href="create.php" class="btn-crear">➕ Registrar Nueva Matrícula</a>
+<?php if ($mensaje): ?>
+    <p style="color: green; font-weight: bold;"><?php echo htmlspecialchars($mensaje); ?></p>
+<?php endif; ?>
+
+<a href="create.php" class="btn-crear"> Registrar Nueva Matrícula</a>
+
+<!-- Botón para volver a la página principal -->
+<a href="../../index.php" class="btn-volver" style="display:inline-block; margin-bottom:15px; padding:8px 15px; background-color:#3498db; color:white; text-decoration:none; border-radius:5px;">
+     Volver al inicio
+</a>
 
 <table>
     <thead>
@@ -20,7 +31,6 @@ include_once '../../includes/header.php';
     </thead>
     <tbody>
         <?php
-        // Consulta SQL con múltiples JOINs: Aprendiz y Ficha
         $sql = "SELECT M.*, A.nombre AS nombre_aprendiz, A.apellido AS apellido_aprendiz, 
                        A.documento, F.numero_ficha
                 FROM Matricula M
@@ -29,9 +39,8 @@ include_once '../../includes/header.php';
                 ORDER BY M.fecha_registro DESC";
         $resultado = mysqli_query($conexion, $sql);
 
-        if (mysqli_num_rows($resultado) > 0) {
+        if ($resultado && mysqli_num_rows($resultado) > 0) {
             while ($fila = mysqli_fetch_assoc($resultado)) {
-                
                 echo "<tr>";
                 echo "<td>" . htmlspecialchars($fila['matricula_id']) . "</td>";
                 echo "<td>" . htmlspecialchars($fila['nombre_aprendiz'] . ' ' . $fila['apellido_aprendiz']) . "</td>";

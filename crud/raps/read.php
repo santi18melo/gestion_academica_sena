@@ -5,7 +5,12 @@ include_once '../../includes/header.php';
 
 <h2>Gestión de Resultados de Aprendizaje (RAPs)</h2>
 
-<a href="create.php" class="btn-crear">➕ Crear Nuevo RAP</a>
+<a href="create.php" class="btn-crear"> Crear Nuevo RAP</a>
+
+<!-- Botón para volver a la página principal -->
+<a href="../../index.php" class="btn-volver" style="display:inline-block; margin-bottom:15px; padding:8px 15px; background-color:#3498db; color:white; text-decoration:none; border-radius:5px;">
+     Volver al inicio
+</a>
 
 <table>
     <thead>
@@ -19,14 +24,13 @@ include_once '../../includes/header.php';
     </thead>
     <tbody>
         <?php
-        // Consulta SQL con JOIN para obtener el código de la Competencia
         $sql = "SELECT R.*, C.codigo_competencia
                 FROM RAP R
                 JOIN Competencia C ON R.competencia_id = C.competencia_id
                 ORDER BY R.rap_id DESC";
         $resultado = mysqli_query($conexion, $sql);
 
-        if (mysqli_num_rows($resultado) > 0) {
+        if ($resultado && mysqli_num_rows($resultado) > 0) {
             while ($fila = mysqli_fetch_assoc($resultado)) {
                 echo "<tr>";
                 echo "<td>" . htmlspecialchars($fila['rap_id']) . "</td>";

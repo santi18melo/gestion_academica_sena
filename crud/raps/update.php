@@ -10,7 +10,6 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
     $id = $_GET['id'];
 
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
-        
         $codigo_rap = mysqli_real_escape_string($conexion, $_POST['codigo_rap']);
         $descripcion = mysqli_real_escape_string($conexion, $_POST['descripcion']);
         $competencia_id = mysqli_real_escape_string($conexion, $_POST['competencia_id']);
@@ -23,24 +22,18 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
 
         if (mysqli_query($conexion, $sql_update)) {
             $mensaje = "RAP actualizado exitosamente!";
-            // Recargar datos
-            $sql_select = "SELECT * FROM RAP WHERE rap_id = $id";
-            $resultado_select = mysqli_query($conexion, $sql_select);
-            $rap = mysqli_fetch_assoc($resultado_select);
         } else {
             $error = "Error al actualizar el RAP: " . mysqli_error($conexion);
         }
     }
 
-    if ($_SERVER["REQUEST_METHOD"] != "POST" || $error) {
-        $sql_select = "SELECT * FROM RAP WHERE rap_id = $id";
-        $resultado_select = mysqli_query($conexion, $sql_select);
-        
-        if (mysqli_num_rows($resultado_select) == 1) {
-            $rap = mysqli_fetch_assoc($resultado_select);
-        } else {
-            $error = "RAP no encontrado.";
-        }
+    // Cargar datos actuales del RAP
+    $sql_select = "SELECT * FROM RAP WHERE rap_id = $id";
+    $resultado_select = mysqli_query($conexion, $sql_select);
+    if (mysqli_num_rows($resultado_select) == 1) {
+        $rap = mysqli_fetch_assoc($resultado_select);
+    } else {
+        $error = "RAP no encontrado.";
     }
 } else {
     $error = "ID de RAP no proporcionado.";
@@ -63,10 +56,8 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
         <select id="competencia_id" name="competencia_id" required>
             <option value="">Seleccione una Competencia</option>
             <?php
-            // Obtener la lista de competencias
             $competencias_result = mysqli_query($conexion, "SELECT competencia_id, codigo_competencia FROM Competencia ORDER BY codigo_competencia ASC");
             while($competencia = mysqli_fetch_assoc($competencias_result)) {
-                // Selecciona la competencia actual del RAP
                 $selected = ($competencia['competencia_id'] == $rap['competencia_id']) ? 'selected' : '';
                 echo "<option value='" . htmlspecialchars($competencia['competencia_id']) . "' $selected>" . htmlspecialchars($competencia['codigo_competencia']) . "</option>";
             }
@@ -78,7 +69,6 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
 
         <label for="descripcion">Descripción del RAP:</label><br>
         <textarea id="descripcion" name="descripcion" rows="5" cols="50" required><?php echo htmlspecialchars($rap['descripcion']); ?></textarea><br><br>
-
 
         <input type="submit" value="Guardar Cambios">
         <a href="read.php" style="margin-left: 10px;">Volver al listado</a>

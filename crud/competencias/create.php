@@ -9,13 +9,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $codigo_competencia = mysqli_real_escape_string($conexion, $_POST['codigo_competencia']);
     $descripcion = mysqli_real_escape_string($conexion, $_POST['descripcion']);
 
-    $sql = "INSERT INTO Competencia (codigo_competencia, descripcion) 
-            VALUES ('$codigo_competencia', '$descripcion')";
+    // Opcional: Validar que no exista el mismo código
+    $check_sql = "SELECT competencia_id FROM Competencia WHERE codigo_competencia = '$codigo_competencia'";
+    $check_result = mysqli_query($conexion, $check_sql);
 
-    if (mysqli_query($conexion, $sql)) {
-        $mensaje = "Competencia creada exitosamente!";
+    if (mysqli_num_rows($check_result) > 0) {
+        $error = "Ya existe una competencia con ese código.";
     } else {
-        $error = "Error al crear la competencia: " . mysqli_error($conexion);
+        $sql = "INSERT INTO Competencia (codigo_competencia, descripcion) 
+                VALUES ('$codigo_competencia', '$descripcion')";
+
+        if (mysqli_query($conexion, $sql)) {
+            $mensaje = "Competencia creada exitosamente!";
+        } else {
+            $error = "Error al crear la competencia: " . mysqli_error($conexion);
+        }
     }
 }
 ?>
