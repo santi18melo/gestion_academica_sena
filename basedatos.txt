@@ -1,0 +1,240 @@
+-- ===========================================
+-- BASE COMPLETA DEL SGA SENA AJUSTADA
+-- Login funcional: admin / password
+-- ===========================================
+
+CREATE DATABASE IF NOT EXISTS gestion_academica_sena;
+USE gestion_academica_sena;
+
+-- ===========================================
+-- 1. BORRAR TABLAS EN ORDEN CORRECTO
+-- ===========================================
+DROP TABLE IF EXISTS JuicioEvaluacion;
+DROP TABLE IF EXISTS Matricula;
+DROP TABLE IF EXISTS Instructor;
+DROP TABLE IF EXISTS Aprendiz;
+DROP TABLE IF EXISTS Ficha;
+DROP TABLE IF EXISTS RAP;
+DROP TABLE IF EXISTS Competencia;
+DROP TABLE IF EXISTS Sede;
+DROP TABLE IF EXISTS Usuario;
+
+-- ===========================================
+-- 2. CREACIÓN DE TABLAS
+-- ===========================================
+
+CREATE TABLE Usuario (
+    usuario_id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_usuario VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    rol VARCHAR(50) NOT NULL DEFAULT 'Administrador'
+);
+
+CREATE TABLE Sede (
+    sede_id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_sede VARCHAR(100) NOT NULL UNIQUE,
+    direccion VARCHAR(255)
+);
+
+CREATE TABLE Competencia (
+    competencia_id INT AUTO_INCREMENT PRIMARY KEY,
+    codigo_competencia VARCHAR(20) NOT NULL UNIQUE,
+    nombre VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE RAP (
+    rap_id INT AUTO_INCREMENT PRIMARY KEY,
+    competencia_id INT NOT NULL,
+    codigo_rap VARCHAR(20) NOT NULL,
+    descripcion TEXT NOT NULL,
+    FOREIGN KEY (competencia_id) REFERENCES Competencia(competencia_id) ON DELETE CASCADE
+);
+
+CREATE TABLE Ficha (
+    ficha_id INT AUTO_INCREMENT PRIMARY KEY,
+    sede_id INT,
+    numero_ficha VARCHAR(20) NOT NULL UNIQUE,
+    programa_formacion VARCHAR(255) NOT NULL,
+    fecha_inicio DATE,
+    fecha_fin DATE,
+    FOREIGN KEY (sede_id) REFERENCES Sede(sede_id) ON DELETE SET NULL
+);
+
+CREATE TABLE Aprendiz (
+    aprendiz_id INT AUTO_INCREMENT PRIMARY KEY,
+    documento VARCHAR(20) NOT NULL UNIQUE,
+    nombre VARCHAR(100) NOT NULL,
+    apellido VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    telefono VARCHAR(20),
+    foto_ruta VARCHAR(255) DEFAULT NULL
+);
+
+CREATE TABLE Instructor (
+    instructor_id INT AUTO_INCREMENT PRIMARY KEY,
+    sede_id INT,
+    documento VARCHAR(20) NOT NULL UNIQUE,
+    nombre VARCHAR(100) NOT NULL,
+    apellido VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    telefono VARCHAR(20),
+    foto_ruta VARCHAR(255) DEFAULT NULL,
+    FOREIGN KEY (sede_id) REFERENCES Sede(sede_id) ON DELETE SET NULL
+);
+
+CREATE TABLE Matricula (
+    matricula_id INT AUTO_INCREMENT PRIMARY KEY,
+    aprendiz_id INT NOT NULL,
+    ficha_id INT NOT NULL,
+    fecha_registro DATE,
+    UNIQUE KEY uk_aprendiz_ficha (aprendiz_id, ficha_id),
+    FOREIGN KEY (aprendiz_id) REFERENCES Aprendiz(aprendiz_id) ON DELETE CASCADE,
+    FOREIGN KEY (ficha_id) REFERENCES Ficha(ficha_id) ON DELETE CASCADE
+);
+
+CREATE TABLE JuicioEvaluacion (
+    juicio_id INT AUTO_INCREMENT PRIMARY KEY,
+    aprendiz_id INT NOT NULL,
+    rap_id INT NOT NULL,
+    instructor_id INT,
+    fecha_registro DATE NOT NULL,
+    resultado BOOLEAN NOT NULL,
+    observaciones TEXT,
+    UNIQUE KEY uk_aprendiz_rap (aprendiz_id, rap_id),
+    FOREIGN KEY (aprendiz_id) REFERENCES Aprendiz(aprendiz_id) ON DELETE CASCADE,
+    FOREIGN KEY (rap_id) REFERENCES RAP(rap_id) ON DELETE CASCADE,
+    FOREIGN KEY (instructor_id) REFERENCES Instructor(instructor_id) ON DELETE SET NULL
+);
+
+-- ===========================================
+-- 3. INSERCIÓN DE DATOS BASE
+-- ===========================================
+
+-- ADMIN (password)
+INSERT INTO Usuario (nombre_usuario, password_hash) VALUES
+('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi');
+
+-- SEDES
+INSERT INTO Sede (nombre_sede, direccion) VALUES
+('CIDE - Soacha', 'Carrera 10 # 19-38'),
+('Centro de Diseño y Metrología', 'Calle 15 # 31-25'),
+('Sede Centro Tecnológico Norte', 'Av. Norte # 45-12'),
+('Sede Taller Industrial', 'Calle 80 # 22-10'),
+('Sede Regional Occidente', 'Transversal 7 # 9-34'),
+('Sede Innovación y Emprendimiento', 'Calle 23 # 12-56'),
+('Sede Virtual y Atención al Ciudadano', 'Carrera 5 # 18-20');
+
+-- COMPETENCIAS
+INSERT INTO Competencia (codigo_competencia, nombre) VALUES
+('220501096', 'Desarrollar software según metodologías.'),
+('240201500', 'Promover la interacción idónea.'),
+('110101001', 'Instalar y configurar redes informáticas'),
+('110102002', 'Mantenimiento básico de hardware'),
+('120303003', 'Diseño de interfaces de usuario'),
+('130404004', 'Gestión de proyectos de software'),
+('140505005', 'Buenas prácticas de seguridad informática'),
+('150606006', 'Atención al cliente y servicio al usuario'),
+('160707007', 'Estrategias de emprendimiento y negocio');
+
+-- RAPs
+INSERT INTO RAP (competencia_id, codigo_rap, descripcion) VALUES
+(1, '593105-05', 'Realizar pruebas al software.'),
+(1, '593105-06', 'Codificar la solución.'),
+(2, '593105-01', 'Estrategias de autocuidado.'),
+(3, '110101001-01', 'Instalar cableado estructurado'),
+(3, '110101001-02', 'Configurar routers y switches'),
+(4, '110102002-01', 'Mantenimiento preventivo de PCs'),
+(5, '120303003-01', 'Diseño de prototipos UI'),
+(6, '130404004-01', 'Planificación de proyectos de software'),
+(7, '140505005-01', 'Políticas de seguridad en sistemas'),
+(8, '150606006-01', 'Atención al cliente y soporte'),
+(9, '160707007-01', 'Plan de negocios y emprendimiento');
+
+-- FICHAS
+INSERT INTO Ficha (sede_id, numero_ficha, programa_formacion, fecha_inicio, fecha_fin) VALUES
+(1, '2964283', 'ADSO', '2024-01-20', '2025-12-30'),
+(2, '2568001', 'Diseño Gráfico', '2024-03-01', '2025-09-15'),
+(3, '3567001', 'Redes y Comunicaciones', '2024-02-01', '2025-11-30'),
+(4, '3567002', 'Mantenimiento de Hardware', '2024-04-15', '2025-10-30'),
+(5, '3567003', 'Diseño y Experiencia de Usuario (UX/UI)', '2024-05-05', '2025-12-01');
+
+-- INSTRUCTORES
+INSERT INTO Instructor (sede_id, documento, nombre, apellido, email, telefono) VALUES
+(1, '9001', 'Alexander', 'Mendoza', 'alexander.mendoza@sena.edu.co', '3109004001'),
+(1, '9002', 'Lina', 'Rodríguez', 'lina.rodriguez@sena.edu.co', '3109004002'),
+(1, '9019', 'Gonzalo', 'Mejía', 'gonzalo.mejia@sena.edu.co', '3109004019'),
+(2, '9020', 'María José', 'López', 'maria.lopez@sena.edu.co', '3109004020'),
+(3, '9021', 'Roberto', 'Cárdenas', 'roberto.cardenas@sena.edu.co', '3109004021'),
+(4, '9022', 'Catalina', 'Rincón', 'catalina.rincon@sena.edu.co', '3109004022'),
+(5, '9023', 'Julián', 'Paredes', 'julian.paredes@sena.edu.co', '3109004023'),
+(6, '9024', 'Elena', 'Suárez', 'elena.suarez@sena.edu.co', '3109004024'),
+(7, '9025', 'Miguel', 'Herrera', 'miguel.herrera@sena.edu.co', '3109004025');
+
+-- APRENDICES 
+INSERT INTO Aprendiz (documento, nombre, apellido, email, telefono) VALUES
+('1001','Santiago','Melo','santiago.melo@sena.edu.co','3101001001'),
+('1002','Carlos','Lozano','carlos.lozano@sena.edu.co','3101001002'),
+('1003','Andrea','Pérez','andrea.perez@sena.edu.co','3101001003'),
+('2066','Daniel','Vargas','daniel.vargas2066@sena.edu.co','3106002066'),
+('2067','Camila','Sierra','camila.sierra2067@sena.edu.co','3106002067'),
+('2068','Julián','Torres','julian.torres2068@sena.edu.co','3106002068'),
+('2069','Isabella','Montoya','isabella.montoya2069@sena.edu.co','3106002069'),
+('2070','Mateo','Cruz','mateo.cruz2070@sena.edu.co','3106002070'),
+('2071','Valentina','Ríos','valentina.rios2071@sena.edu.co','3106002071'),
+('2072','Santiago','Morales','santiago.morales2072@sena.edu.co','3106002072'),
+('2073','Alejandra','Salazar','alejandra.salazar2073@sena.edu.co','3106002073'),
+('2074','Sebastián','Pacheco','sebastian.pacheco2074@sena.edu.co','3106002074'),
+('2075','Lorena','Gómez','lorena.gomez2075@sena.edu.co','3106002075');
+
+-- MATRÍCULAS (IDs directos)
+INSERT INTO Matricula (aprendiz_id, ficha_id, fecha_registro) VALUES
+(1, 1, '2025-01-01'),
+(2, 2, '2025-01-02'),
+(3, 3, '2025-01-03'),
+(4, 4, '2025-01-04'),
+(5, 5, '2025-01-05'),
+(6, 1, '2025-01-06'),
+(7, 2, '2025-01-07'),
+(8, 3, '2025-01-08'),
+(9, 4, '2025-01-09'),
+(10, 5, '2025-01-10'),
+(11, 1, '2025-02-01'),
+(12, 2, '2025-02-02'),
+(13, 3, '2025-02-03'),
+(14, 4, '2025-02-04'),
+(15, 5, '2025-02-05');
+
+-- JUICIOS DE EVALUACIÓN DE PRUEBA
+INSERT INTO JuicioEvaluacion (aprendiz_id, rap_id, instructor_id, fecha_registro, resultado) VALUES
+(1,1,1,'2025-01-10',1),
+(2,1,1,'2025-01-11',0),
+(3,2,2,'2025-01-12',1),
+(4,2,2,'2025-01-13',0),
+(5,3,3,'2025-01-14',1),
+(6,3,3,'2025-01-15',0),
+(7,4,1,'2025-01-16',1),
+(8,4,1,'2025-01-17',0),
+(9,5,2,'2025-01-18',1),
+(10,5,2,'2025-01-19',0);
+
+-- ===========================================
+-- 4. VISTA FINAL
+-- ===========================================
+
+CREATE OR REPLACE VIEW AprendizConFicha AS
+SELECT 
+    A.aprendiz_id,
+    A.documento,
+    A.nombre,
+    A.apellido,
+    A.email,
+    A.telefono,
+    A.foto_ruta,
+    F.ficha_id,
+    F.numero_ficha,
+    F.programa_formacion,
+    F.fecha_inicio,
+    F.fecha_fin
+FROM Aprendiz A
+JOIN Matricula M ON A.aprendiz_id = M.aprendiz_id
+JOIN Ficha F ON M.ficha_id = F.ficha_id;
